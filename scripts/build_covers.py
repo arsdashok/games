@@ -67,6 +67,13 @@ def cover(g):
   bg='#243f59';accent='#9dbed1';s+=circle(147,108,47,'#dbb579')+path('M85 131q82-4 131-49',stroke='#f2d69a',sw=11)
   s+=group(path('M0-111C-65-69-61 24-33 64H33C61 24 65-69 0-111Z','#f6f1da',INK,4)+path('M-35 9-67 55-64 93-28 62M35 9 67 55 64 93 28 62','#dd946c',INK,3)+circle(0,-18,28,'#8cb6c4',INK,4)+path('M-20 69 0 118 20 69','#efc764',INK,3),365,180,26)
   for x,y in [(60,230),(242,52),(480,87),(526,278),(218,276)]:s+=circle(x,y,3,'#f9edca')
+ elif id=='countries-and-nationalities':
+  for x,y,angle,stripes in [(178,130,-9,('#17825a','#fffdf6','#d44a51')),(374,172,7,('#2855a5','#fffdf6','#d44a51'))]:
+   flag=rect(-82,-55,164,110,'#fffdf6',8,INK,3)
+   for i,col in enumerate(stripes):
+    flag+=rect(-78+52*i,-50,52,100,col,0)
+   s+=group(flag,x,y,angle)
+  s+=ribbon('COUNTRIES & NATIONALITIES',y=292,w=337)
  elif id=='town-trips':
   s+=rect(140,110,330,161,'#e5b85e',25,INK,4)+rect(164,133,68,67,'#dcebf0',9,INK,3)+rect(244,133,68,67,'#dcebf0',9,INK,3)+rect(324,133,63,67,'#dcebf0',9,INK,3)+rect(402,133,46,109,'#c6dee1',9,INK,3)
   for x in [208,401]:s+=circle(x,271,31,INK)+circle(x,271,14,'#c4d3c7')

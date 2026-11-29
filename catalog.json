@@ -579,6 +579,21 @@
       ],
       "keywords": "dinosaur runner jump no fail early years динозавр бег прыжки нельзя проиграть",
       "cover": "console-assets/covers/dino-jump.jpg"
+    },
+    {
+      "id": "countries-and-nationalities",
+      "title": "Countries and nationalities",
+      "category": "speaking",
+      "icon": "🌍",
+      "description": "Match seven countries and their flags to the correct nationalities.",
+      "links": [
+        {
+          "label": "Play on Wordwall",
+          "href": "https://wordwall.net/resource/125020363/countries-and-nationalities"
+        }
+      ],
+      "keywords": "countries nationalities flags страны национальности флаги",
+      "cover": "console-assets/covers/countries-and-nationalities.svg"
     }
   ]
 }
