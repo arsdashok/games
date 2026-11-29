@@ -589,11 +589,19 @@
       "title": "Countries and nationalities",
       "category": "speaking",
       "icon": "🌍",
-      "description": "Match seven countries and their flags to the correct nationalities.",
+      "description": "Match countries and nationalities, then type country names from flags and complete nationality sentences.",
       "links": [
         {
-          "label": "Play on Wordwall",
+          "label": "Match the pairs",
           "href": "https://wordwall.net/resource/125020363/countries-and-nationalities"
+        },
+        {
+          "label": "Type the country",
+          "href": "https://wordwall.net/resource/125020732/name-the-country-from-its-flag"
+        },
+        {
+          "label": "Type the nationality",
+          "href": "https://wordwall.net/resource/125020770/what-nationality-type-the-missing-word"
         }
       ],
       "keywords": "countries nationalities flags страны национальности флаги",
