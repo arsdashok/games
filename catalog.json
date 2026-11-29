@@ -265,8 +265,12 @@
       "title": "Word Jobs",
       "category": "grammar",
       "icon": "🧩",
-      "description": "Find the subject, choose a verb and repair the script, or revisit the preposition games.",
+      "description": "Place hyphens on signs and tickets, practise subject–verb agreement, or play the preposition games.",
       "links": [
+        {
+          "label": "Hyphen print shop",
+          "href": "https://word-jobs-interactive.cebzur.chatgpt.site/hyphens.html"
+        },
         {
           "label": "Subject–verb agreement",
           "href": "https://word-jobs-interactive.cebzur.chatgpt.site/"
@@ -276,7 +280,7 @@
           "href": "https://word-jobs-interactive.cebzur.chatgpt.site/prepositions.html"
         }
       ],
-      "keywords": "subject verb agreement subjects verbs согласование prepositions предлоги small words",
+      "keywords": "subject verb agreement subjects verbs согласование prepositions предлоги small words hyphens hyphenated numbers дефисы",
       "cover": "console-assets/covers/word-jobs.svg"
     },
     {
