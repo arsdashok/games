@@ -606,6 +606,22 @@
       ],
       "keywords": "countries nationalities flags страны национальности флаги",
       "cover": "console-assets/covers/countries-and-nationalities.svg"
+    },
+    {
+      "id": "mattan-speaking-wheel",
+      "title": "Mattan’s Speaking Wheel",
+      "category": "speaking",
+      "icon": "🎡",
+      "description": "Spin, choose a picture and say a short sentence. Seven familiar topics with optional word hints and sentence starters.",
+      "links": [
+        {
+          "label": "Play together",
+          "href": "https://arsdashok.github.io/vocab/6ea13028ba3d2720/warmup.html"
+        }
+      ],
+      "badge": "Play together",
+      "keywords": "mattan matan матан мотан speaking wheel разговорное колесо beginner vocabulary",
+      "cover": "console-assets/covers/mattan-speaking-wheel.jpg"
     }
   ]
 }
