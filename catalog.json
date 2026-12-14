@@ -420,6 +420,22 @@
       "cover": "console-assets/covers/secret-character.svg"
     },
     {
+      "id": "match-agency",
+      "title": "Abu Dhabi Match Agency",
+      "category": "speaking",
+      "icon": "💌",
+      "description": "Interview three clients, describe each one and choose a match. Then swap roles.",
+      "links": [
+        {
+          "label": "Play",
+          "href": "match-agency/"
+        }
+      ],
+      "badge": "Play together",
+      "keywords": "interview questions hobbies personality appearance matchmaking знакомства вопросы внешность характер",
+      "cover": "console-assets/covers/match-agency.svg"
+    },
+    {
       "id": "99-nights-beginner",
       "title": "99 Nights in the Forest · Beginner",
       "category": "speaking",

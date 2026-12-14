@@ -52,6 +52,16 @@ def cover(g):
   letters={'letter-tracer':['a','b','c'],'word-race':['c','a','t'],'this-or-is':['this','or','is']}[id]
   for i,a in enumerate(letters):s+=card(a,170+130*i,165+([15,-10,20][i]),['#e9bf77','#b4cdb2','#c2aad4'][i],[-9,5,-4][i],37 if len(a)>1 else 72)
   s+=ribbon({'letter-tracer':'MAKE YOUR MARK','word-race':'READY, SET, READ!','this-or-is':'LOOK A LITTLE CLOSER'}[id],y=307,w=295)
+ elif id=='match-agency':
+  for x,ang,col,face in [(196,-9,'#fef3c8','#d88860'),(404,9,'#f5d1fe','#98573f')]:
+   profile=rect(-88,-109,176,222,'#25284718',20)+rect(-94,-116,176,222,'#fffdf8',20,INK,4)
+   profile+=circle(-6,-35,58,col)+path('M-50 0Q-6 -57 38 0Q-6 43 -50 0Z',INK,'none')
+   profile+=circle(-6,-48,29,face,INK,3)+path('M-35 -49q0 -39 33 -32q26 4 25 32l-18 -13q-12 14 -40 13Z',INK,INK,2)
+   profile+=path('M-16 -47v2m19 -2v2m-16 9q7 7 14 0',sw=3)
+   profile+=rect(-62,46,112,10,INK,5)+rect(-44,68,76,8,soft,4)
+   s+=group(profile,x,159,ang)
+  s+=circle(300,155,56,'#a3e635',INK,4)+path('M300 186L269 155C244 122 290 112 300 135C310 112 356 122 331 155Z','#f36b65',INK,4)
+  s+=ribbon('FIND A MATCH',y=322,w=226)
  elif id=='secret-character':
   for x,ang,col in [(219,-9,'#ddb19d'),(389,9,'#9ab9a2')]:
    inner=rect(-83,-112,166,230,'#fff9e9',15,INK,4)+circle(0,-28,42,col,INK,3)+path('M-58 77c0-64 116-64 116 0Z',col,INK,3)+text(0,3,'?',62)
