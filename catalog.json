@@ -625,19 +625,23 @@
     },
     {
       "id": "mattan-speaking-wheel",
-      "title": "Mattan’s Speaking Wheel",
+      "title": "Speaking Wheels",
       "category": "speaking",
       "icon": "🎡",
-      "description": "Spin, choose a picture and say a short sentence. Seven familiar topics with optional word hints and sentence starters.",
+      "description": "Choose a wheel, spin and talk. Try Mark’s secret hero challenge or practise everyday words with Mattan.",
       "links": [
         {
-          "label": "Play together",
+          "label": "Mark · Heroes",
+          "href": "https://arsdashok.github.io/vocab/hero-wheel/"
+        },
+        {
+          "label": "Mattan",
           "href": "https://arsdashok.github.io/vocab/6ea13028ba3d2720/warmup.html"
         }
       ],
       "badge": "Play together",
-      "keywords": "mattan matan матан мотан speaking wheel разговорное колесо beginner vocabulary",
-      "cover": "console-assets/covers/mattan-speaking-wheel.jpg"
+      "keywords": "mattan matan матан мотан speaking wheel разговорное колесо beginner vocabulary Mark Марк super hero superhero speaking wheels",
+      "cover": "console-assets/covers/speaking-wheels.jpg"
     }
   ]
 }
