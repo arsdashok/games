@@ -265,11 +265,15 @@
       "title": "Word Jobs",
       "category": "grammar",
       "icon": "🧩",
-      "description": "Place hyphens on signs and tickets, practise subject–verb agreement, or play the preposition games.",
+      "description": "Find extra details and fix punctuation on Penguin Air. Revisit hyphens, subject–verb agreement and prepositions.",
       "links": [
         {
-          "label": "Warm-up + hyphens",
+          "label": "Warm-up + parenthesis",
           "href": "https://word-jobs-interactive.cebzur.chatgpt.site/"
+        },
+        {
+          "label": "Hyphen print shop",
+          "href": "https://word-jobs-interactive.cebzur.chatgpt.site/hyphens.html"
         },
         {
           "label": "Subject–verb agreement",
@@ -280,7 +284,7 @@
           "href": "https://word-jobs-interactive.cebzur.chatgpt.site/prepositions.html"
         }
       ],
-      "keywords": "subject verb agreement subjects verbs согласование prepositions предлоги small words hyphens hyphenated numbers дефисы",
+      "keywords": "subject verb agreement subjects verbs согласование prepositions предлоги small words hyphens hyphenated numbers дефисы parenthesis parentheses brackets commas dashes скобки",
       "cover": "console-assets/covers/word-jobs.svg"
     },
     {
