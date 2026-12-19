@@ -2,160 +2,442 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Letter Tracer — Tobi</title>
-<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&amp;family=Fraunces:opsz,wght@9..144,800&amp;display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-user-select: none; user-select: none; }
-  html, body { height: 100%; }
+  :root {
+    color-scheme: light;
+    --pine: #153e33;
+    --pine-deep: #103027;
+    --ink: #24392d;
+    --muted: #576659;
+    --cream: #f9f5e9;
+    --paper: #fffef8;
+    --line: #d9d2bd;
+    --amber: #ffcc70;
+    --burnt: #8c3f22;
+    --display: 'Fraunces', Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body {
-    font-family: 'Andika', 'Comic Sans MS', sans-serif;
-    background: linear-gradient(160deg, #eef2ff, #e0f2f1);
-    display: flex; flex-direction: column; align-items: center;
-    min-height: 100%; padding: 14px; color: #333;
+    margin: 0;
+    min-height: 100vh;
+    padding: clamp(10px, 2.3vw, 34px);
+    color: var(--ink);
+    background: radial-gradient(ellipse at 40% 0, #42634b, #172f28 75%);
+    font: 400 16px/1.4 'Andika', sans-serif;
+  }
+  button {
+    min-height: 44px;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
     touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
-  header { text-align: center; margin-bottom: 6px; }
-  .title { font-size: 28px; font-weight: 700; color: #5e35b1; }
-  .cue {
-    font-size: 30px; font-weight: 700; color: #00838F;
-    background: #fff; border: 3px solid #b2dfdb; border-radius: 16px;
-    padding: 8px 22px; margin: 8px auto 0; display: inline-block; min-height: 52px;
+  button:focus-visible { outline: 3px solid #995118; outline-offset: 4px; }
+  button:disabled { opacity: .58; cursor: default; }
+  .game {
+    display: grid;
+    grid-template-columns: minmax(255px, 32fr) minmax(0, 68fr);
+    width: min(100%, 1380px);
+    min-height: min(690px, calc(100svh - 2 * clamp(10px, 2.3vw, 34px)));
+    margin-inline: auto;
+    overflow: clip;
+    border: 1px solid #b3a47c;
+    border-radius: 24px;
+    background: var(--cream);
+    box-shadow: 0 22px 60px #091e18a0;
   }
-  .cue .ch { color: #E8820C; }
-
-  .stage { position: relative; width: min(760px, 96vw); aspect-ratio: 760 / 560; margin: 12px 0; }
-  .card {
-    position: absolute; inset: 0;
-    background: #fff; border: 6px solid #7c3aed; border-radius: 26px;
-    box-shadow: 0 8px 0 rgba(124,58,237,0.18);
+  .expedition {
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
     overflow: hidden;
+    padding: clamp(22px, 3.4vw, 56px);
+    background: #263d29;
+    color: #fff8e3;
+  }
+  .expedition-art, .expedition::after {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .expedition-art { object-fit: cover; object-position: center 55%; z-index: -2; }
+  .expedition::after {
+    content: "";
+    z-index: -1;
+    background: linear-gradient(180deg, #14281feb, #122b2280 26%, transparent 57%, #0a221b30);
+  }
+  .expedition h1 {
+    margin: 0;
+    max-width: 7ch;
+    font: 800 clamp(46px, 5.2vw, 80px)/.87 var(--display);
+    letter-spacing: -.049em;
+    text-wrap: balance;
+    text-shadow: 0 4px 20px #102a21a8;
+  }
+  .workbench {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: clamp(10px, 1.8vh, 20px);
+    padding: clamp(14px, 2.7vw, 38px);
+    background:
+      linear-gradient(135deg, #fcf9ee 18%, transparent 65%),
+      repeating-linear-gradient(90deg, #eae3cf80 0 1px, transparent 1px 15px),
+      #f7f1e1;
+  }
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .tabs {
+    display: flex;
+    gap: 4px;
+    min-width: 0;
+    padding: 4px;
+    border: 1px solid #d9d1bb;
+    border-radius: 15px;
+    background: #eae5d6;
+  }
+  .tab, .gear {
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: none;
+  }
+  .tab {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 5px clamp(8px, 1.3vw, 18px);
+    white-space: nowrap;
+  }
+  .tab-icon { font: 800 16px/1 var(--display); }
+  .tab:not(.active):hover { background: #f6f1e3; }
+  .tab.active {
+    background: var(--pine);
+    color: #fffbef;
+    border-color: #214b3a;
+    box-shadow: 0 2px 4px #19392b33;
+  }
+  .tab.active .tab-icon { color: var(--amber); }
+  .gear { flex: 0 0 44px; border-color: #d9d1bb; background: #fffdf6; font-size: 22px; }
+  .gear:hover { background: #f0ebda; }
+  .cue {
+    min-height: 62px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fffdf4;
+    color: var(--pine-deep);
+    font-size: clamp(17px, 1.75vw, 23px);
+    font-weight: 700;
+  }
+  .cue .ch {
+    flex: 0 0 auto;
+    min-width: 42px;
+    padding: 0 10px 3px;
+    border-radius: 7px;
+    color: var(--pine-deep);
+    background: #f4ead2;
+    font-size: clamp(24px, 2.6vw, 34px);
+    line-height: 1.2;
+    text-align: center;
+  }
+  .cue-detail { color: #495c4e; font-size: .82em; font-weight: 400; }
+
+  .stage {
+    position: relative;
+    align-self: center;
+    width: min(100%, max(375px, calc((100svh - 354px) * 1.617)), 880px);
+    aspect-ratio: 760 / 470;
+    padding: 7px;
+    border: 1px solid #9f8560;
+    border-radius: 18px;
+    background: linear-gradient(150deg, #d7b582, #a77d51);
+    box-shadow: 0 5px 0 #c8b18b, 0 9px 24px #63512b25;
+  }
+  .card {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    height: 100%;
+    border: 1px solid #937d56;
+    border-radius: 11px;
+    overflow: hidden;
+    background: var(--paper);
   }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   #bg { pointer-events: none; }
   #fg { touch-action: none; cursor: crosshair; }
-
   .flash {
-    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    font-size: 48px; font-weight: 700; pointer-events: none; opacity: 0; transition: opacity .15s;
-    text-align: center; flex-direction: column; gap: 6px;
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    pointer-events: none;
+    opacity: 0;
+    border: 1px solid #c7a05e;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #fff4d6;
+    font-weight: 700;
+    color: var(--pine);
+    transition: opacity .18s ease;
   }
   .flash.show { opacity: 1; }
-  .flash.win { color: #2e7d32; }
-  .flash .big { font-size: 90px; }
   .spark {
-    position: absolute; font-size: 46px; line-height: 1; pointer-events: none;
-    opacity: 0; transform: translate(-50%, -50%) scale(0.5);
+    position: absolute;
+    font-size: 27px;
+    line-height: 1;
+    pointer-events: none;
+    opacity: 0;
+    color: #99640a;
+    transform: translate(-50%, -50%) scale(.6);
     transition: opacity .16s ease, transform .16s ease;
   }
   .spark.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 
-  .tabs { display: flex; gap: 10px; justify-content: center; margin: 8px 0 2px; }
-  .tab {
-    font-family: inherit; font-size: 20px; font-weight: 700; color: #5e35b1;
-    background: #ede9fe; border: 3px solid #c4b5fd; border-radius: 14px; padding: 8px 20px; cursor: pointer;
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center; padding-top: 3px; }
+  .controls button {
+    padding: 9px clamp(10px, 1.5vw, 20px);
+    border: 1px solid #c8c3ae;
+    border-radius: 11px;
+    background: #fffcf1;
+    box-shadow: 0 3px 0 #d1c6a8;
+    text-wrap: nowrap;
+    font-size: clamp(15px, 1.4vw, 18px);
   }
-  .tab.active { background: #7c3aed; color: #fff; border-color: #7c3aed; }
-  [hidden] { display: none !important; }
-  .roll { background: #6d28d9; }
-  .random-mode .stage { width: min(760px, 96vw, max(360px, calc((100dvh - 315px) * 1.357))); }
-  .controls button:disabled { opacity: .55; cursor: default; box-shadow: none; transform: none; }
-  @media (max-width: 520px) {
-    .tabs { gap: 5px; }
-    .tab { font-size: 16px; padding: 8px 10px; }
-    .title { padding-inline: 36px; font-size: 24px; }
-    .gear { padding: 6px 9px; }
-    .cue { font-size: 22px; padding: 8px 12px; }
+  .controls button:enabled:hover { filter: brightness(.95); }
+  .controls button:enabled:active { transform: translateY(2px); box-shadow: 0 1px 0 #c1b99e; }
+  .controls .nav { min-width: 44px; padding-inline: 10px; font-size: 25px; line-height: 1; }
+  .letterbadge { min-width: 43px; text-align: center; color: var(--pine-deep); font-size: 24px; font-weight: 700; }
+  .controls .roll {
+    min-width: 140px;
+    border-color: #85451f;
+    color: #291d0a;
+    background: linear-gradient(#ffe6ab, #f5b951);
+    box-shadow: 0 3px 0 #9d6330;
+  }
+  .controls .mode { border-color: #a9b5a5; background: #e6efe2; }
+  .controls .mode.write { border-color: #c5985e; background: #f9e7c7; }
+  .controls .clear { color: var(--burnt); }
+  .controls .done {
+    border-color: #1d5240;
+    background: var(--pine);
+    color: #fffdf5;
+    box-shadow: 0 3px 0 #0d2e23;
+  }
+  .hint { min-height: 18px; margin: -3px 0 0; color: var(--muted); text-align: center; font-size: 13px; text-wrap: balance; }
+
+  .dig-effect {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    overflow: hidden;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at 50% 53%, #c37732, #4a3825 51%, #142c24 82%);
+    pointer-events: none;
+  }
+  .dig-effect::before {
+    content: "";
+    position: absolute;
+    inset: -40%;
+    z-index: -1;
+    background: repeating-conic-gradient(from 8deg at 50% 51%, #fff1a442 0deg 6deg, transparent 10deg 29deg);
+    mask-image: radial-gradient(ellipse, #000 10%, #0009 35%, transparent 63%);
+    animation: dust-rays 1s ease-out both;
+  }
+  .dig-effect::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #ffedb4;
+    opacity: 0;
+    animation: reveal-light 1s ease-in-out both;
+  }
+  .dig-effect img {
+    width: clamp(100px, 35%, 300px);
+    aspect-ratio: 1;
+    object-fit: contain;
+    filter: drop-shadow(0 14px 18px #2814008c);
+    animation: fossil-turn 1s cubic-bezier(.16,.76,.18,1) both;
+  }
+  .dust {
+    position: absolute;
+    top: 53%;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ffe1a0;
+    box-shadow: 0 0 9px #ffc364;
+    animation: dust-burst 1s ease-out both;
+  }
+  @keyframes fossil-turn {
+    0% { transform: translateY(38%) scale(.35) rotate(-48deg); opacity: 0; }
+    28% { opacity: 1; }
+    70% { transform: translateY(-6%) scale(1.06) rotate(8deg); }
+    100% { transform: translateY(-6%) scale(1.23) rotate(11deg); }
+  }
+  @keyframes dust-rays { from { transform: rotate(-24deg) scale(.66); opacity: .18; } to { transform: rotate(20deg) scale(1.2); opacity: .84; } }
+  @keyframes dust-burst {
+    0%, 21% { opacity: 0; transform: translate(-50%,-50%) scale(.3); }
+    35% { opacity: 1; }
+    84%, 100% { opacity: 0; transform: translate(var(--dx),var(--dy)) scale(.16); }
+  }
+  @keyframes reveal-light { 0%, 75% { opacity: 0; } 93% { opacity: .78; } 100% { opacity: .96; } }
+  .reveal-pop .cue { animation: word-arrival .42s cubic-bezier(.2,.6,.2,1); }
+  @keyframes word-arrival {
+    from { background: #ffebb4; border-color: #bd7e35; transform: translateY(3px); }
+    to { background: #fffdf4; border-color: var(--line); transform: none; }
   }
 
-  .controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center; }
-  button {
-    font-family: inherit; font-size: 20px; font-weight: 700; color: #fff;
-    border: none; border-radius: 16px; padding: 12px 18px; cursor: pointer;
-    box-shadow: 0 4px 0 rgba(0,0,0,0.15);
-  }
-  button:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.15); }
-  .nav { background: #7c3aed; min-width: 64px; font-size: 26px; }
-  .letterbadge {
-    font-size: 40px; font-weight: 700; color: #5e35b1; background: #ede9fe;
-    border: 3px solid #c4b5fd; border-radius: 16px; padding: 4px 18px; min-width: 70px; text-align: center;
-  }
-  .mode { background: #00897B; }
-  .mode.write { background: #E8820C; }
-  .clear { background: #ef5350; }
-  .done { background: #43a047; }
-  .hint { font-size: 14px; color: #888; margin-top: 8px; text-align: center; }
-
-  /* ---- settings: choose which letters & words are in play (Dasha's control) ---- */
-  .gear { position: fixed; top: 12px; right: 14px; background: #5e35b1; font-size: 22px; padding: 10px 14px; z-index: 5; }
   .menu {
-    position: fixed; inset: 0; background: rgba(40,30,70,0.55);
-    display: none; align-items: center; justify-content: center; z-index: 20; padding: 16px;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: #102a22b8;
+    padding: 16px;
   }
   .menu.show { display: flex; }
   .menu-card {
-    background: #fff; border-radius: 22px; padding: 20px 22px;
-    max-width: 700px; width: 100%; max-height: 92vh; overflow: auto;
-    box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+    width: min(100%, 700px);
+    max-height: 90svh;
+    overflow: auto;
+    padding: clamp(16px, 3vw, 28px);
+    background: #fffbef;
+    border: 1px solid #ad9671;
+    border-radius: 20px;
+    box-shadow: 0 20px 65px #0b201c80;
   }
-  .menu-title { font-size: 24px; font-weight: 700; color: #5e35b1; text-align: center; margin-bottom: 4px; }
-  .menu-sub { font-size: 14px; color: #888; text-align: center; margin-bottom: 14px; }
-  .menu-sec { margin-bottom: 14px; }
-  .menu-head {
-    font-size: 18px; font-weight: 700; color: #00838F;
-    display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
-  }
+  .menu-title { margin: 0 0 5px; font: 800 27px/1.2 var(--display); color: var(--pine); }
+  .menu-sub { margin: 0 0 20px; color: var(--muted); }
+  .menu-sec { margin-bottom: 16px; }
+  .menu-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-weight: 700; }
   .menu-head span { display: flex; gap: 6px; }
-  .bulk { font-size: 14px; padding: 5px 11px; background: #ede9fe; color: #5e35b1; box-shadow: none; border-radius: 10px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip {
-    font-family: inherit; font-size: 20px; font-weight: 700; min-width: 44px; padding: 8px 12px;
-    border-radius: 12px; background: #eee; color: #bbb; box-shadow: none; border: 2px solid #ddd;
+  .bulk, .chip { padding: 6px 12px; border: 1px solid #ccc4ae; border-radius: 9px; background: #f0ebdc; }
+  .bulk { font-size: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { min-width: 44px; }
+  .chip.on { border-color: #295641; background: var(--pine); color: #fffdf4; }
+  .menu-close { display: block; margin: 8px auto 0; padding: 9px 25px; border: 1px solid #153d32; border-radius: 10px; background: var(--pine); color: white; }
+
+  @media (max-width: 1020px) {
+    .game { grid-template-columns: minmax(205px, 30fr) minmax(0, 70fr); }
+    .expedition h1 { font-size: clamp(42px, 6vw, 64px); }
   }
-  .chip.on { background: #7c3aed; color: #fff; border-color: #7c3aed; }
-  .menu-close { display: block; margin: 8px auto 0; background: #43a047; font-size: 20px; padding: 12px 30px; }
+  @media (max-width: 750px) {
+    body { padding: 8px; }
+    .game { grid-template-columns: 1fr; border-radius: 16px; }
+    .expedition {
+      min-height: 120px;
+      padding: 20px;
+    }
+    .expedition h1 { font-size: clamp(38px, 8vw, 56px); }
+    .expedition-art { object-position: center 49%; }
+    .expedition::after { background: linear-gradient(90deg, #14281fe0, #14281f60 55%, transparent); }
+    .workbench { padding: 12px; gap: 12px; }
+    .stage { width: 100%; }
+  }
+  @media (max-width: 430px) {
+    .toolbar { gap: 6px; }
+    .tabs { flex: 1; }
+    .tab { flex: 1; padding-inline: 6px; }
+    .tab-icon { display: none; }
+  }
+  @media (max-width: 390px) {
+    .tab { gap: 4px; font-size: 14px; padding-inline: 6px; }
+    .controls { gap: 6px; }
+    .controls button { padding-inline: 8px; font-size: 14px; }
+    .controls .roll { min-width: 115px; }
+    .cue { min-height: 49px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
 </style>
 </head>
 <body>
 
-<button class="gear" id="gear" title="Choose letters &amp; words">⚙️</button>
+<main class="game">
+  <header class="expedition">
+    <img class="expedition-art" src="assets/dino-dig.webp" alt="">
+    <h1>Letter Tracer</h1>
+  </header>
 
-<header>
-  <div class="title">✏️ Letter Tracer 🦕</div>
-  <div class="tabs">
-    <button class="tab active" id="tabLetters" aria-pressed="true">Aa Letters</button>
-    <button class="tab" id="tabWords" aria-pressed="false">📖 Words</button>
-    <button class="tab" id="tabRandom" aria-pressed="false">🎲 Randomizer</button>
-  </div>
-  <div class="cue" id="cue" aria-live="polite">…</div>
-</header>
+  <section class="workbench" aria-label="Writing board">
+    <div class="toolbar">
+      <nav class="tabs" aria-label="Practice modes">
+        <button class="tab active" id="tabLetters" aria-pressed="true"><span class="tab-icon" aria-hidden="true">Aa</span> Letters</button>
+        <button class="tab" id="tabWords" aria-pressed="false"><span class="tab-icon" aria-hidden="true">Abc</span> Words</button>
+        <button class="tab" id="tabRandom" aria-pressed="false"><span class="tab-icon" aria-hidden="true">⚄</span> Randomizer</button>
+      </nav>
+      <button class="gear" id="gear" aria-label="Choose letters and words" title="Choose letters and words">⚙</button>
+    </div>
 
-<div class="stage">
-  <div class="card" id="card">
-    <canvas id="bg"></canvas>
-    <canvas id="fg"></canvas>
-    <div class="flash" id="flash"></div>
-    <div class="spark" id="spark">✨</div>
-  </div>
-</div>
+    <div class="cue" id="cue" aria-live="polite"></div>
 
-<div class="controls">
-  <button class="nav" id="prev">◀</button>
-  <div class="letterbadge" id="badge">m</div>
-  <button class="nav" id="next">▶</button>
-  <button class="roll" id="roll" hidden>🎲 Pick a word</button>
-  <button class="mode" id="wordHint" hidden>Hide hint</button>
-  <button class="mode" id="mode">✏️ Trace</button>
-  <button class="clear" id="clear">↺ Clear</button>
-  <button class="done" id="done">✓ Done</button>
-</div>
-<div class="hint" id="instructions">Stay in the white lane between the lines — the grey areas are out of bounds (too tall / too low). Small letters sit between the dashed and pink lines; tall letters reach the blue line; g p q y hang down to the dotted line. Switch to Write to do it solo.</div>
+    <div class="stage">
+      <div class="card" id="card">
+        <canvas id="bg" aria-hidden="true"></canvas>
+        <canvas id="fg" aria-label="Handwriting area"></canvas>
+        <div class="dig-effect" id="digEffect" hidden aria-hidden="true">
+          <img id="fossil" src="assets/amber-fossil.webp" alt="">
+          <i class="dust" style="--dx:-96px;--dy:-75px"></i>
+          <i class="dust" style="--dx:106px;--dy:-62px"></i>
+          <i class="dust" style="--dx:-128px;--dy:85px"></i>
+          <i class="dust" style="--dx:135px;--dy:71px"></i>
+          <i class="dust" style="--dx:-187px;--dy:-12px"></i>
+          <i class="dust" style="--dx:171px;--dy:2px"></i>
+          <i class="dust" style="--dx:24px;--dy:-120px"></i>
+          <i class="dust" style="--dx:4px;--dy:122px"></i>
+        </div>
+        <div class="flash" id="flash" role="status"></div>
+        <div class="spark" id="spark" aria-hidden="true">✦</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="nav" id="prev" aria-label="Previous item">‹</button>
+      <div class="letterbadge" id="badge"></div>
+      <button class="nav" id="next" aria-label="Next item">›</button>
+      <button class="roll" id="roll" hidden>Pick a word</button>
+      <button class="mode" id="wordHint" hidden>Hide hint</button>
+      <button class="mode" id="mode">Trace</button>
+      <button class="clear" id="clear">↺ Clear</button>
+      <button class="done" id="done">✓ Done</button>
+    </div>
+    <p class="hint" id="instructions">Small letters sit between the dashed and pink lines. Tall letters reach the blue line.</p>
+  </section>
+</main>
 
 <!-- settings overlay: pick which letters & words are in the rotation -->
 <div class="menu" id="menu">
-  <div class="menu-card">
-    <div class="menu-title">Choose letters &amp; words</div>
-    <div class="menu-sub">Tap to turn on / off. Only the purple ones show up when tracing.</div>
+  <div class="menu-card" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <h2 class="menu-title" id="menuTitle" tabindex="-1">Choose letters &amp; words</h2>
+    <div class="menu-sub">Tap a letter or word to select it. Green ones are in play.</div>
     <div class="menu-sec">
       <div class="menu-head"><span>abc small letters</span><span><button class="bulk" data-grp="lower" data-want="1">All</button><button class="bulk" data-grp="lower" data-want="0">None</button></span></div>
       <div class="chips" id="grpLower"></div>
@@ -234,12 +516,12 @@ const LETTERS = [
 // Reading word bank through Lesson 35: he and she.
 const WORDS = [
   { ch: 'I', c: '#CC3333' },   { ch: 'a', c: '#E91E63' },    { ch: 'see', c: '#2E75B6' },  { ch: 'the', c: '#548235' },
-  { ch: 'my', c: '#D4AC0D' },  { ch: 'like', c: '#00897B' }, { ch: 'have', c: '#7D3C98' }, { ch: 'want', c: '#E8820C' },
+  { ch: 'my', c: '#876300' },  { ch: 'like', c: '#00897B' }, { ch: 'have', c: '#7D3C98' }, { ch: 'want', c: '#E8820C' },
   { ch: 'big', c: '#C62828' }, { ch: 'go', c: '#2E7D32' },   { ch: 'can', c: '#C2185B' },  { ch: 'look', c: '#1565C0' },
   { ch: 'here', c: '#6D4C41' },{ ch: 'and', c: '#00838F' },  { ch: 'it', c: '#F4511E' },   { ch: 'is', c: '#5E35B1' },
   { ch: 'run', c: '#FF6F00' }, { ch: 'jump', c: '#7c3aed' }, { ch: 'up', c: '#2E7D32' },   { ch: 'down', c: '#C62828' },
   { ch: 'in', c: '#00897B' },  { ch: 'little', c: '#1565C0' },{ ch: 'play', c: '#E8820C' }, { ch: 'me', c: '#C2185B' },
-  { ch: 'we', c: '#2E75B6' },  { ch: 'come', c: '#E64A19' }, { ch: 'funny', c: '#FBC02D' }, { ch: 'make', c: '#5D4037' },
+  { ch: 'we', c: '#2E75B6' },  { ch: 'come', c: '#E64A19' }, { ch: 'funny', c: '#836110' }, { ch: 'make', c: '#5D4037' },
   { ch: 'find', c: '#303F9F' },{ ch: 'help', c: '#C2185B' }, { ch: 'one', c: '#00838F' },
   { ch: 'has', c: '#5E35B1' }, { ch: 'an', c: '#B23C62' },  { ch: 'this', c: '#35678F' },
   { ch: 'small', c: '#00897B' }, { ch: "don't", c: '#B14432' }, { ch: 'your', c: '#7253A1' },
@@ -250,7 +532,7 @@ const WORDS = [
   { ch: 'she', c: '#934E93' },
 ];
 
-const W = 760, H = 560;
+const W = 760, H = 470;
 const DPR = Math.min(2, window.devicePixelRatio || 1);
 const bg = document.getElementById('bg'), bgx = bg.getContext('2d');
 const fg = document.getElementById('fg'), fgx = fg.getContext('2d');
@@ -269,6 +551,9 @@ const wordHintBtn = document.getElementById('wordHint');
 const clearBtn = document.getElementById('clear');
 const doneBtn = document.getElementById('done');
 const instructions = document.getElementById('instructions');
+const effect = document.getElementById('digEffect');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let digTimer = null;
 const regularInstructions = instructions.textContent;
 let randomWord = null;
 let remainingWords = [];
@@ -355,7 +640,7 @@ function fontSizeFor(text) {
 
 [bg, fg].forEach(c => { c.width = W * DPR; c.height = H * DPR; });
 bgx.scale(DPR, DPR); fgx.scale(DPR, DPR);
-fgx.lineWidth = 12; fgx.lineCap = 'round'; fgx.lineJoin = 'round'; fgx.strokeStyle = '#3949ab';
+fgx.lineWidth = 12; fgx.lineCap = 'round'; fgx.lineJoin = 'round'; fgx.strokeStyle = '#225947';
 
 // line geometry + the allowed vertical band for the CURRENT item, snapped to the printed lines
 function computeLines() {
@@ -398,7 +683,7 @@ function drawBackground() {
   line(Ln.descLine, '#cfcfcf', [6, 8]);  // descender line — dotted
   const showModel = section === 'random' ? randomWord && hintVisible : mode === 'trace';
   if (showModel) {
-    bgx.fillStyle = '#dcdce4';
+    bgx.fillStyle = '#d5ccba';
     bgx.font = '700 ' + Ln.size + 'px Andika, "Comic Sans MS", sans-serif';
     bgx.textAlign = 'center'; bgx.textBaseline = 'alphabetic';
     bgx.fillText(cur().ch, W / 2, Ln.baseline);
@@ -409,16 +694,18 @@ function renderPrompt() {
   const it = cur();
   const isRandom = section === 'random';
   if (isRandom) {
+    wordHintBtn.disabled = false;
     const hasChoices = randomChoices().length > 0;
     rollBtn.disabled = !hasChoices;
-    rollBtn.textContent = it ? '🎲 Another word' : '🎲 Pick a word';
+    rollBtn.textContent = it ? 'Another word' : 'Pick a word';
     wordHintBtn.hidden = !it;
     wordHintBtn.textContent = hintVisible ? 'Hide hint' : 'Show hint';
     wordHintBtn.classList.toggle('write', !hintVisible);
     clearBtn.disabled = doneBtn.disabled = !it;
-    instructions.textContent = hintVisible
+    const guidance = hintVisible
       ? 'Trace the word. Hide the hint when you’re ready.'
       : 'Tap Clear to try on a clean line.';
+    instructions.textContent = it ? guidance : '';
     if (!it) {
       cueEl.textContent = hasChoices ? 'Pick a word!' : 'Choose words in settings.';
       return;
@@ -429,10 +716,10 @@ function renderPrompt() {
     }
   }
   if (section === 'letters') {
-    cueEl.innerHTML = '<span class="ch">' + it.ch + '</span> &nbsp; ' + it.cue;
+    cueEl.innerHTML = '<span class="ch">' + it.ch + '</span><span class="cue-detail">' + it.cue + '</span>';
   } else {
-    cueEl.innerHTML = '<span class="ch" style="color:' + (it.c || '#5e35b1') + '">' + it.ch +
-      '</span> &nbsp; <span style="color:#888;font-size:22px">Read it, then write it</span>';
+    cueEl.innerHTML = '<span class="ch" style="color:' + it.c + '">' + it.ch +
+      '</span><span class="cue-detail">Read it, then write it</span>';
   }
   badgeEl.textContent = isRandom ? '' : it.ch;
 }
@@ -444,6 +731,7 @@ function refresh() {
 }
 function setSection(s) {
   if (s === section) return;
+  stopDig();
   section = s;
   idx = 0;
   for (const [name, tab] of Object.entries(tabs)) {
@@ -451,7 +739,6 @@ function setSection(s) {
     tab.setAttribute('aria-pressed', String(name === s));
   }
   const isRandom = s === 'random';
-  document.body.classList.toggle('random-mode', isRandom);
   prevBtn.hidden = nextBtn.hidden = badgeEl.hidden = modeBtn.hidden = isRandom;
   rollBtn.hidden = !isRandom;
   wordHintBtn.hidden = true;
@@ -477,9 +764,9 @@ function inBounds(x, y) {
 
 fg.addEventListener('pointerdown', e => {
   e.preventDefault();
-  const p = pos(e); if (!cur() || !inBounds(p.x, p.y)) return;
+  const p = pos(e); if (digTimer !== null || !cur() || !inBounds(p.x, p.y)) return;
   drawing = true; lastX = p.x; lastY = p.y;
-  fgx.beginPath(); fgx.arc(p.x, p.y, 6, 0, Math.PI * 2); fgx.fillStyle = '#3949ab'; fgx.fill();
+  fgx.beginPath(); fgx.arc(p.x, p.y, 6, 0, Math.PI * 2); fgx.fillStyle = '#225947'; fgx.fill();
 });
 fg.addEventListener('pointermove', e => {
   if (!drawing) return; e.preventDefault();
@@ -519,14 +806,42 @@ function sparkle(x, y) {
   sparkTimer = setTimeout(() => sparkEl.classList.remove('show'), 430);
 }
 function done() {
-  showFlash('<span class="big">🦕⭐</span><span>Well done, Tobi!</span>', 'win', 1400);
+  showFlash('✦ Well done, Tobi!', '', 1400);
 }
 
 // ---- controls ----
 prevBtn.onclick = () => { idx = (idx - 1 + items().length) % items().length; refresh(); };
 nextBtn.onclick = () => { idx = (idx + 1) % items().length; refresh(); };
 for (const [name, tab] of Object.entries(tabs)) tab.onclick = () => setSection(name);
-rollBtn.onclick = pickWord;
+function stopDig() {
+  clearTimeout(digTimer);
+  digTimer = null;
+  effect.hidden = true;
+  card.removeAttribute('aria-busy');
+}
+
+function revealWord() {
+  stopDig();
+  pickWord();
+  document.body.classList.add('reveal-pop');
+  rollBtn.focus({preventScroll: true});
+}
+cueEl.addEventListener('animationend', () => document.body.classList.remove('reveal-pop'));
+
+rollBtn.onclick = () => {
+  if (digTimer !== null) return;
+  if (reducedMotion.matches) {
+    pickWord();
+    return;
+  }
+  document.body.classList.remove('reveal-pop');
+  endStroke(false);
+  rollBtn.disabled = wordHintBtn.disabled = clearBtn.disabled = doneBtn.disabled = true;
+  cueEl.textContent = 'Digging…';
+  card.setAttribute('aria-busy', 'true');
+  effect.hidden = false;
+  digTimer = setTimeout(revealWord, 1000);
+};
 wordHintBtn.onclick = () => {
   hintVisible = !hintVisible;
   renderPrompt();
@@ -536,7 +851,7 @@ clearBtn.onclick = clearDraw;
 doneBtn.onclick = done;
 modeBtn.onclick = () => {
   mode = (mode === 'trace') ? 'write' : 'trace';
-  modeBtn.textContent = (mode === 'trace') ? '✏️ Trace' : '✍️ Write';
+  modeBtn.textContent = mode === 'trace' ? 'Trace' : 'Write';
   modeBtn.classList.toggle('write', mode === 'write');
   clearDraw(); drawBackground();
 };
@@ -578,9 +893,23 @@ menuEl.addEventListener('click', e => {
     saveEnabled(sec); buildMenu();
   }
 });
-document.getElementById('gear').onclick = () => { buildMenu(); menuEl.classList.add('show'); };
-document.getElementById('menuDone').onclick = () => {
+const gearBtn = document.getElementById('gear');
+const menuDoneBtn = document.getElementById('menuDone');
+gearBtn.onclick = () => {
+  if (digTimer !== null) {
+    stopDig();
+    renderPrompt();
+  }
+  buildMenu();
+  menuEl.classList.add('show');
+  document.getElementById('menuTitle').focus();
+};
+menuEl.addEventListener('keydown', event => {
+  if (event.key === 'Escape') menuDoneBtn.click();
+});
+menuDoneBtn.onclick = () => {
   menuEl.classList.remove('show');
+  gearBtn.focus();
   remainingWords = [];
   if (randomWord && !enabled.words.has(randomWord.ch)) randomWord = null;
   if (section === 'random') {

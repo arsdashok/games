@@ -70,7 +70,7 @@
       "title": "Letter Tracer",
       "category": "reading",
       "icon": "✏️",
-      "description": "Trace letters and sight words, or pick a random word and write it from memory.",
+      "description": "Trace letters and words at a dinosaur dig. Uncover a fossil to reveal a word to write.",
       "links": [
         {
           "label": "Play",
@@ -78,7 +78,7 @@
         }
       ],
       "keywords": "early years alphabet handwriting spelling sight words randomizer буквы прописи",
-      "cover": "console-assets/covers/letter-tracer.svg"
+      "cover": "console-assets/covers/letter-tracer-dig.webp"
     },
     {
       "id": "word-race",
