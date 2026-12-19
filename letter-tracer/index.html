@@ -56,6 +56,17 @@
     background: #ede9fe; border: 3px solid #c4b5fd; border-radius: 14px; padding: 8px 20px; cursor: pointer;
   }
   .tab.active { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+  [hidden] { display: none !important; }
+  .roll { background: #6d28d9; }
+  .random-mode .stage { width: min(760px, 96vw, max(360px, calc((100dvh - 315px) * 1.357))); }
+  .controls button:disabled { opacity: .55; cursor: default; box-shadow: none; transform: none; }
+  @media (max-width: 520px) {
+    .tabs { gap: 5px; }
+    .tab { font-size: 16px; padding: 8px 10px; }
+    .title { padding-inline: 36px; font-size: 24px; }
+    .gear { padding: 6px 9px; }
+    .cue { font-size: 22px; padding: 8px 12px; }
+  }
 
   .controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center; }
   button {
@@ -112,10 +123,11 @@
 <header>
   <div class="title">✏️ Letter Tracer 🦕</div>
   <div class="tabs">
-    <button class="tab active" id="tabLetters">Aa Letters</button>
-    <button class="tab" id="tabWords">📖 Words</button>
+    <button class="tab active" id="tabLetters" aria-pressed="true">Aa Letters</button>
+    <button class="tab" id="tabWords" aria-pressed="false">📖 Words</button>
+    <button class="tab" id="tabRandom" aria-pressed="false">🎲 Randomizer</button>
   </div>
-  <div class="cue" id="cue">…</div>
+  <div class="cue" id="cue" aria-live="polite">…</div>
 </header>
 
 <div class="stage">
@@ -131,11 +143,13 @@
   <button class="nav" id="prev">◀</button>
   <div class="letterbadge" id="badge">m</div>
   <button class="nav" id="next">▶</button>
+  <button class="roll" id="roll" hidden>🎲 Pick a word</button>
+  <button class="mode" id="wordHint" hidden>Hide hint</button>
   <button class="mode" id="mode">✏️ Trace</button>
   <button class="clear" id="clear">↺ Clear</button>
   <button class="done" id="done">✓ Done</button>
 </div>
-<div class="hint">Stay in the white lane between the lines — the grey areas are out of bounds (too tall / too low). Small letters sit between the dashed and pink lines; tall letters reach the blue line; g p q y hang down to the dotted line. Switch to Write to do it solo.</div>
+<div class="hint" id="instructions">Stay in the white lane between the lines — the grey areas are out of bounds (too tall / too low). Small letters sit between the dashed and pink lines; tall letters reach the blue line; g p q y hang down to the dotted line. Switch to Write to do it solo.</div>
 
 <!-- settings overlay: pick which letters & words are in the rotation -->
 <div class="menu" id="menu">
@@ -217,10 +231,7 @@ const LETTERS = [
   { ch: 'Z', cue: 'Across, slant down, across' },
 ];
 
-// ---- Words Tobi has learned, coloured by his reading palette, in the order he met them. ----
-// Reading sight words through L23 (all 31 of the L24 big review), then the two position words he
-// wrote in maths L27 (16 Sep). Only words he has actually been taught, so the "read it, then write it"
-// step never lands on an unknown word.
+// Reading word bank through Lesson 35: he and she.
 const WORDS = [
   { ch: 'I', c: '#CC3333' },   { ch: 'a', c: '#E91E63' },    { ch: 'see', c: '#2E75B6' },  { ch: 'the', c: '#548235' },
   { ch: 'my', c: '#D4AC0D' },  { ch: 'like', c: '#00897B' }, { ch: 'have', c: '#7D3C98' }, { ch: 'want', c: '#E8820C' },
@@ -230,7 +241,13 @@ const WORDS = [
   { ch: 'in', c: '#00897B' },  { ch: 'little', c: '#1565C0' },{ ch: 'play', c: '#E8820C' }, { ch: 'me', c: '#C2185B' },
   { ch: 'we', c: '#2E75B6' },  { ch: 'come', c: '#E64A19' }, { ch: 'funny', c: '#FBC02D' }, { ch: 'make', c: '#5D4037' },
   { ch: 'find', c: '#303F9F' },{ ch: 'help', c: '#C2185B' }, { ch: 'one', c: '#00838F' },
-  { ch: 'on', c: '#0277BD' },  { ch: 'under', c: '#6A1B9A' },
+  { ch: 'has', c: '#5E35B1' }, { ch: 'an', c: '#B23C62' },  { ch: 'this', c: '#35678F' },
+  { ch: 'small', c: '#00897B' }, { ch: "don't", c: '#B14432' }, { ch: 'your', c: '#7253A1' },
+  { ch: 'yes', c: '#36804A' }, { ch: 'no', c: '#AA4256' },  { ch: 'you', c: '#2E75B6' },
+  { ch: 'are', c: '#AA4E12' }, { ch: 'on', c: '#0277BD' },  { ch: 'under', c: '#6A1B9A' },
+  { ch: 'read', c: '#486788' }, { ch: 'with', c: '#157C73' }, { ch: 'for', c: '#A04866' },
+  { ch: 'all', c: '#396E3E' }, { ch: 'some', c: '#A94B25' }, { ch: 'he', c: '#246499' },
+  { ch: 'she', c: '#934E93' },
 ];
 
 const W = 760, H = 560;
@@ -240,7 +257,22 @@ const fg = document.getElementById('fg'), fgx = fg.getContext('2d');
 const cueEl = document.getElementById('cue'), badgeEl = document.getElementById('badge');
 const card = document.getElementById('card'), flash = document.getElementById('flash');
 const modeBtn = document.getElementById('mode');
-const tabLetters = document.getElementById('tabLetters'), tabWords = document.getElementById('tabWords');
+const tabs = {
+  letters: document.getElementById('tabLetters'),
+  words: document.getElementById('tabWords'),
+  random: document.getElementById('tabRandom')
+};
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const rollBtn = document.getElementById('roll');
+const wordHintBtn = document.getElementById('wordHint');
+const clearBtn = document.getElementById('clear');
+const doneBtn = document.getElementById('done');
+const instructions = document.getElementById('instructions');
+const regularInstructions = instructions.textContent;
+let randomWord = null;
+let remainingWords = [];
+let hintVisible = true;
 
 let idx = 0, mode = 'trace', section = 'letters';
 const BOX = { x: 22, y: 22, w: W - 44, h: H - 44 };  // horizontal bounds + card extent
@@ -291,7 +323,28 @@ function items() {
   const on = base.filter(it => enabled[section].has(it.ch));
   return on.length ? on : base;                     // never leave the game empty
 }
-function cur() { return items()[idx]; }
+function cur() {
+  return section === 'random' ? randomWord : items()[idx];
+}
+function randomChoices() {
+  return WORDS.filter(word => enabled.words.has(word.ch));
+}
+function pickWord() {
+  if (!remainingWords.length) {
+    remainingWords = randomChoices();
+    for (let i = remainingWords.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [remainingWords[i], remainingWords[j]] = [remainingWords[j], remainingWords[i]];
+    }
+    const last = remainingWords.length - 1;
+    if (last > 0 && remainingWords[last] === randomWord) {
+      [remainingWords[0], remainingWords[last]] = [remainingWords[last], remainingWords[0]];
+    }
+  }
+  randomWord = remainingWords.pop() ?? null;
+  hintVisible = true;
+  refresh();
+}
 function fontSizeFor(text) {
   if (section === 'letters') return 360;
   const maxW = BOX.w - 90, maxSize = 240;
@@ -306,7 +359,8 @@ fgx.lineWidth = 12; fgx.lineCap = 'round'; fgx.lineJoin = 'round'; fgx.strokeSty
 
 // line geometry + the allowed vertical band for the CURRENT item, snapped to the printed lines
 function computeLines() {
-  const baseline = H * 0.64, size = fontSizeFor(cur().ch);
+  const t = cur()?.ch ?? 'he';
+  const baseline = H * 0.64, size = fontSizeFor(t);
   bgx.font = '700 ' + size + 'px Andika, "Comic Sans MS", sans-serif';
   bgx.textAlign = 'center'; bgx.textBaseline = 'alphabetic';
   const m = (s, k) => { const mm = bgx.measureText(s); return mm[k] != null ? mm[k] : null; };
@@ -315,7 +369,6 @@ function computeLines() {
   const desc   = m('g', 'actualBoundingBoxDescent') || size * 0.20;
   const topLine = baseline - ascent, midLine = baseline - xh, descLine = baseline + desc;
   // measure the current letter/word itself → does it reach the ascender? hang below the baseline?
-  const t = cur().ch;
   const ascT  = m(t, 'actualBoundingBoxAscent')  || xh;
   const descT = m(t, 'actualBoundingBoxDescent') || 0;
   const top    = (ascT  > (xh + ascent) / 2) ? topLine : midLine;   // tall letters / dots / capitals → blue line; x-height → dashed
@@ -343,7 +396,8 @@ function drawBackground() {
   line(Ln.midLine, '#9e9e9e', [10, 8]);  // dashed mid (x-height)
   line(Ln.baseline, '#ef9a9a');          // baseline — red / pink
   line(Ln.descLine, '#cfcfcf', [6, 8]);  // descender line — dotted
-  if (mode === 'trace') {
+  const showModel = section === 'random' ? randomWord && hintVisible : mode === 'trace';
+  if (showModel) {
     bgx.fillStyle = '#dcdce4';
     bgx.font = '700 ' + Ln.size + 'px Andika, "Comic Sans MS", sans-serif';
     bgx.textAlign = 'center'; bgx.textBaseline = 'alphabetic';
@@ -351,22 +405,58 @@ function drawBackground() {
   }
 }
 
-function refresh() {
+function renderPrompt() {
   const it = cur();
+  const isRandom = section === 'random';
+  if (isRandom) {
+    const hasChoices = randomChoices().length > 0;
+    rollBtn.disabled = !hasChoices;
+    rollBtn.textContent = it ? '🎲 Another word' : '🎲 Pick a word';
+    wordHintBtn.hidden = !it;
+    wordHintBtn.textContent = hintVisible ? 'Hide hint' : 'Show hint';
+    wordHintBtn.classList.toggle('write', !hintVisible);
+    clearBtn.disabled = doneBtn.disabled = !it;
+    instructions.textContent = hintVisible
+      ? 'Trace the word. Hide the hint when you’re ready.'
+      : 'Tap Clear to try on a clean line.';
+    if (!it) {
+      cueEl.textContent = hasChoices ? 'Pick a word!' : 'Choose words in settings.';
+      return;
+    }
+    if (!hintVisible) {
+      cueEl.textContent = 'Write it from memory';
+      return;
+    }
+  }
   if (section === 'letters') {
     cueEl.innerHTML = '<span class="ch">' + it.ch + '</span> &nbsp; ' + it.cue;
   } else {
     cueEl.innerHTML = '<span class="ch" style="color:' + (it.c || '#5e35b1') + '">' + it.ch +
       '</span> &nbsp; <span style="color:#888;font-size:22px">Read it, then write it</span>';
   }
-  badgeEl.textContent = it.ch;
+  badgeEl.textContent = isRandom ? '' : it.ch;
+}
+
+function refresh() {
   clearDraw();
+  renderPrompt();
   drawBackground();
 }
 function setSection(s) {
-  section = s; idx = 0;
-  tabLetters.classList.toggle('active', s === 'letters');
-  tabWords.classList.toggle('active', s === 'words');
+  if (s === section) return;
+  section = s;
+  idx = 0;
+  for (const [name, tab] of Object.entries(tabs)) {
+    tab.classList.toggle('active', name === s);
+    tab.setAttribute('aria-pressed', String(name === s));
+  }
+  const isRandom = s === 'random';
+  document.body.classList.toggle('random-mode', isRandom);
+  prevBtn.hidden = nextBtn.hidden = badgeEl.hidden = modeBtn.hidden = isRandom;
+  rollBtn.hidden = !isRandom;
+  wordHintBtn.hidden = true;
+  clearBtn.disabled = doneBtn.disabled = false;
+  instructions.textContent = regularInstructions;
   refresh();
 }
 
@@ -387,7 +477,7 @@ function inBounds(x, y) {
 
 fg.addEventListener('pointerdown', e => {
   e.preventDefault();
-  const p = pos(e); if (!inBounds(p.x, p.y)) return;
+  const p = pos(e); if (!cur() || !inBounds(p.x, p.y)) return;
   drawing = true; lastX = p.x; lastY = p.y;
   fgx.beginPath(); fgx.arc(p.x, p.y, 6, 0, Math.PI * 2); fgx.fillStyle = '#3949ab'; fgx.fill();
 });
@@ -433,12 +523,17 @@ function done() {
 }
 
 // ---- controls ----
-document.getElementById('prev').onclick = () => { idx = (idx - 1 + items().length) % items().length; refresh(); };
-document.getElementById('next').onclick = () => { idx = (idx + 1) % items().length; refresh(); };
-tabLetters.onclick = () => setSection('letters');
-tabWords.onclick = () => setSection('words');
-document.getElementById('clear').onclick = () => clearDraw();
-document.getElementById('done').onclick = () => done();
+prevBtn.onclick = () => { idx = (idx - 1 + items().length) % items().length; refresh(); };
+nextBtn.onclick = () => { idx = (idx + 1) % items().length; refresh(); };
+for (const [name, tab] of Object.entries(tabs)) tab.onclick = () => setSection(name);
+rollBtn.onclick = pickWord;
+wordHintBtn.onclick = () => {
+  hintVisible = !hintVisible;
+  renderPrompt();
+  drawBackground();
+};
+clearBtn.onclick = clearDraw;
+doneBtn.onclick = done;
 modeBtn.onclick = () => {
   mode = (mode === 'trace') ? 'write' : 'trace';
   modeBtn.textContent = (mode === 'trace') ? '✏️ Trace' : '✍️ Write';
@@ -486,14 +581,21 @@ menuEl.addEventListener('click', e => {
 document.getElementById('gear').onclick = () => { buildMenu(); menuEl.classList.add('show'); };
 document.getElementById('menuDone').onclick = () => {
   menuEl.classList.remove('show');
+  remainingWords = [];
+  if (randomWord && !enabled.words.has(randomWord.ch)) randomWord = null;
+  if (section === 'random') {
+    renderPrompt();
+    if (!randomWord) clearDraw();
+    drawBackground();
+    return;
+  }
   if (idx >= items().length) idx = 0;               // current item may have been switched off
   refresh();
 };
 
-// init (wait for the font so the grey letter shapes are right)
-function start() { refresh(); }
-if (document.fonts && document.fonts.ready) { document.fonts.ready.then(start); setTimeout(start, 600); }
-else { window.addEventListener('load', start); }
+refresh();
+// Repaint the model once the handwriting font loads. Leave the ink layer alone.
+document.fonts?.ready.then(drawBackground);
 </script>
 </body>
 </html>

@@ -70,14 +70,14 @@
       "title": "Letter Tracer",
       "category": "reading",
       "icon": "✏️",
-      "description": "Trace letters and practise how to write them.",
+      "description": "Trace letters and sight words, or pick a random word and write it from memory.",
       "links": [
         {
           "label": "Play",
           "href": "letter-tracer/"
         }
       ],
-      "keywords": "early years alphabet handwriting буквы прописи",
+      "keywords": "early years alphabet handwriting spelling sight words randomizer буквы прописи",
       "cover": "console-assets/covers/letter-tracer.svg"
     },
     {
