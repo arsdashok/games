@@ -265,11 +265,15 @@
       "title": "Word Jobs",
       "category": "grammar",
       "icon": "🧩",
-      "description": "Find extra details and fix punctuation on Penguin Air. Revisit hyphens, subject–verb agreement and prepositions.",
+      "description": "Deliver the post by fixing apostrophes. Revisit parenthesis, hyphens, agreement and prepositions.",
       "links": [
         {
-          "label": "Warm-up + parenthesis",
+          "label": "Warm-up + apostrophes",
           "href": "https://word-jobs-interactive.cebzur.chatgpt.site/"
+        },
+        {
+          "label": "Penguin Air",
+          "href": "https://word-jobs-interactive.cebzur.chatgpt.site/parenthesis.html"
         },
         {
           "label": "Hyphen print shop",
@@ -284,7 +288,7 @@
           "href": "https://word-jobs-interactive.cebzur.chatgpt.site/prepositions.html"
         }
       ],
-      "keywords": "subject verb agreement subjects verbs согласование prepositions предлоги small words hyphens hyphenated numbers дефисы parenthesis parentheses brackets commas dashes скобки",
+      "keywords": "subject verb agreement subjects verbs согласование prepositions предлоги small words hyphens hyphenated numbers дефисы parenthesis parentheses brackets commas dashes скобки apostrophes possession contractions апостроф",
       "cover": "console-assets/covers/word-jobs.svg"
     },
     {
